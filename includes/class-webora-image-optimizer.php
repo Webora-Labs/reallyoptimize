@@ -21,6 +21,7 @@ class Webora_Image_Optimizer {
 
 	private function includes() {
 		require_once WEBORA_IMAGE_OPTIMIZER_DIR . 'includes/class-webora-image-optimizer-settings.php';
+		require_once WEBORA_IMAGE_OPTIMIZER_DIR . 'includes/class-webora-image-optimizer-processor.php';
 		require_once WEBORA_IMAGE_OPTIMIZER_DIR . 'includes/class-webora-image-optimizer-images.php';
 		require_once WEBORA_IMAGE_OPTIMIZER_DIR . 'includes/class-webora-image-optimizer-bulk.php';
 
@@ -31,6 +32,7 @@ class Webora_Image_Optimizer {
 
 	public function init_modules() {
 		new Webora_Image_Optimizer_Images();
+		new Webora_Image_Optimizer_Bulk();
 	}
 
 	private function hooks() {

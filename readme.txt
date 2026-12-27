@@ -1,8 +1,8 @@
 === Webora Image Optimizer ===
-Contributors: weboralabs, evhenbulba
+Contributors: yevhenbulba
 Tags: image optimization, webp, avif, compress, lazy load
 Requires at least: 6.0
-Tested up to: 6.9
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0.0
 License: GPLv2 or later
@@ -16,13 +16,15 @@ Webora Image Optimizer is a lightweight image optimization plugin for WordPress.
 
 **Features:**
 
-* Compress JPEG and PNG images on upload using CLI tools (mozjpeg, jpegoptim, pngquant, oxipng, optipng) with GD and Imagick fallback.
-* Convert images to AVIF format on upload. Requires PHP 8.1 or newer with GD AVIF support.
-* Convert images to WebP format on upload using cwebp or GD fallback.
+* Compress JPEG, PNG and WebP images on upload with the image library of your server (GD or Imagick).
+* Convert JPEG and PNG images to AVIF on upload. Requires WordPress 6.5 or newer and GD or Imagick with AVIF support.
+* Convert JPEG and PNG images to WebP on upload.
 * Add loading="lazy" attribute to images for deferred loading.
 * Automatically add width and height attributes to images to prevent layout shift.
 * Resize oversized images on upload to configurable maximum dimensions.
-* Bulk optimize all existing images in your media library.
+* Bulk optimize existing JPEG and PNG images in your media library, with optional conversion to WebP.
+
+All processing happens on your server; images are not sent anywhere. Every feature is off until you enable it. A result is kept only when it is smaller than the original or when the image had to be resized, and animated images are left as they are.
 
 == Installation ==
 
@@ -33,19 +35,19 @@ Webora Image Optimizer is a lightweight image optimization plugin for WordPress.
 == Frequently Asked Questions ==
 
 = AVIF conversion is not available. What should I do? =
-AVIF requires PHP 8.1 or newer compiled with GD and AVIF support. The Images tab shows whether your server supports it.
+AVIF requires WordPress 6.5 or newer and GD or Imagick with AVIF support. The Image Optimization tab shows whether your server supports it. Ask your host to enable it, or use WebP.
 
-= Can I use CLI tools for better compression? =
-Yes. If mozjpeg, jpegoptim, pngquant, oxipng, optipng, or cwebp are installed on your server, the plugin will detect and use them automatically. You can also specify custom binary paths in the settings.
+= Does the plugin keep the original images? =
+On upload the original is replaced by the optimized image. Bulk compression replaces files in place. Bulk conversion to WebP keeps the old files, so links in existing content continue to work; they are removed when you delete the image from the media library. Back up your uploads folder before a bulk run.
 
-= What happens if no CLI tools are installed? =
-The plugin falls back to the built-in WordPress image editor (GD or Imagick) for compression and WebP conversion.
+= Why was an image not converted? =
+The converted file was not smaller, the image is animated, or your server does not support the format.
 
 == Changelog ==
 
 = 1.0.0 =
 * Initial release.
-* Image compression on upload with CLI tools and GD/Imagick fallback.
+* Image compression on upload with GD or Imagick.
 * AVIF and WebP conversion.
 * Lazy load images.
 * Auto width and height attributes for layout shift prevention.

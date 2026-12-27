@@ -58,7 +58,7 @@ $webora_image_optimizer_tabs = array(
 									class="small-text" />
 								<span>%</span>
 							</div>
-							<p class="description"><?php esc_html_e( 'Image quality for JPEG and WebP (1-100). Recommended: 80-90.', 'webora-image-optimizer' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Image quality for JPEG, WebP and AVIF (1-100). Recommended: 80-90.', 'webora-image-optimizer' ); ?></p>
 						</td>
 					</tr>
 				</table>
@@ -77,9 +77,9 @@ $webora_image_optimizer_tabs = array(
 								<span class="webora-toggle__slider"></span>
 							</label>
 							<p class="description">
-								<?php esc_html_e( 'Convert JPEG/PNG to AVIF on upload. Best compression (30-50% smaller than WebP). Takes priority over WebP if both enabled.', 'webora-image-optimizer' ); ?>
-								<?php if ( ! function_exists( 'imageavif' ) ) : ?>
-									<br><strong class="webora-warning"><?php esc_html_e( 'AVIF not supported (requires PHP 8.1+ and GD with AVIF).', 'webora-image-optimizer' ); ?></strong>
+								<?php esc_html_e( 'Convert JPEG/PNG to AVIF on upload. Usually smaller than WebP. Takes priority over WebP if both enabled.', 'webora-image-optimizer' ); ?>
+								<?php if ( ! Webora_Image_Optimizer_Processor::supports( 'image/avif' ) ) : ?>
+									<br><strong class="webora-warning"><?php esc_html_e( 'Your server does not support AVIF (WordPress 6.5+ and GD or Imagick with AVIF are required).', 'webora-image-optimizer' ); ?></strong>
 								<?php else : ?>
 									<br><span class="webora-badge webora-badge--ok"><?php esc_html_e( 'AVIF supported', 'webora-image-optimizer' ); ?></span>
 								<?php endif; ?>
@@ -96,8 +96,8 @@ $webora_image_optimizer_tabs = array(
 							</label>
 							<p class="description">
 								<?php esc_html_e( 'Automatically convert JPEG and PNG images to WebP on upload.', 'webora-image-optimizer' ); ?>
-								<?php if ( ! function_exists( 'imagewebp' ) ) : ?>
-									<br><strong class="webora-warning"><?php esc_html_e( 'Your server does not support WebP (GD library missing imagewebp).', 'webora-image-optimizer' ); ?></strong>
+								<?php if ( ! Webora_Image_Optimizer_Processor::supports( 'image/webp' ) ) : ?>
+									<br><strong class="webora-warning"><?php esc_html_e( 'Your server does not support WebP (GD or Imagick with WebP is required).', 'webora-image-optimizer' ); ?></strong>
 								<?php endif; ?>
 							</p>
 						</td>
@@ -117,7 +117,7 @@ $webora_image_optimizer_tabs = array(
 									<?php checked( $settings['img_lazy_load'] ); ?> />
 								<span class="webora-toggle__slider"></span>
 							</label>
-							<p class="description"><?php esc_html_e( 'Add loading="lazy" to all images in content.', 'webora-image-optimizer' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Add loading="lazy" to images in content, except the ones WordPress marks as high priority.', 'webora-image-optimizer' ); ?></p>
 						</td>
 					</tr>
 					<tr>
@@ -147,7 +147,7 @@ $webora_image_optimizer_tabs = array(
 									value="<?php echo esc_attr( $settings['img_max_height'] ); ?>"
 									class="small-text" /> px
 							</label>
-							<p class="description"><?php esc_html_e( 'Images exceeding these dimensions will be resized on upload.', 'webora-image-optimizer' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Larger images are resized on upload when compression or conversion is enabled.', 'webora-image-optimizer' ); ?></p>
 						</td>
 					</tr>
 				</table>
@@ -187,6 +187,10 @@ $webora_image_optimizer_tabs = array(
 					</div>
 					<span class="webora-progress__pct" id="webora-progress-pct"><?php echo (int) $webora_image_optimizer_bulk_pct; ?>%</span>
 				</div>
+
+				<p class="description">
+					<?php esc_html_e( 'Uses the quality setting. With WebP enabled, images are converted and the old files stay for links in existing content; otherwise files are compressed in place. Compression cannot be undone, so back up your uploads folder first.', 'webora-image-optimizer' ); ?>
+				</p>
 
 				<div class="webora-bulk-options">
 					<label>

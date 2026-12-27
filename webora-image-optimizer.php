@@ -4,6 +4,8 @@
  * Plugin URI:  https://github.com/Webora-Labs/reallyoptimize
  * Description: Image optimization plugin for WordPress — compress, convert to AVIF/WebP, lazy load, and bulk optimize.
  * Version:     1.0.0
+ * Requires at least: 6.0
+ * Requires PHP: 7.4
  * Author:      Webora Labs
  * Author URI:  https://github.com/Webora-Labs
  * License:     GPL-2.0+

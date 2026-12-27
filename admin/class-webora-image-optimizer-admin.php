@@ -76,6 +76,9 @@ class Webora_Image_Optimizer_Admin {
 				'done'       => __( 'All done!', 'webora-image-optimizer' ),
 				'error'      => __( 'Error. Check console.', 'webora-image-optimizer' ),
 				'paused'     => __( 'Paused.', 'webora-image-optimizer' ),
+				'start'      => __( 'Start Optimization', 'webora-image-optimizer' ),
+				'resume'     => __( 'Resume', 'webora-image-optimizer' ),
+				'resetAsk'   => __( 'Clear all optimization marks? Images will be treated as unoptimized.', 'webora-image-optimizer' ),
 				'resetDone'  => __( 'Reset complete.', 'webora-image-optimizer' ),
 			),
 		) );
@@ -86,7 +89,7 @@ class Webora_Image_Optimizer_Admin {
 			return;
 		}
 
-		settings_errors( 'webora_image_optimizer' );
+		// WordPress prints the "Settings saved" notice itself on pages under Settings.
 		$settings = Webora_Image_Optimizer_Settings::get();
 		require_once WEBORA_IMAGE_OPTIMIZER_DIR . 'admin/views/settings-page.php';
 	}
@@ -102,10 +105,10 @@ class Webora_Image_Optimizer_Admin {
 			wp_send_json_error( 'Forbidden', 403 );
 		}
 
-		$offset    = isset( $_POST['offset'] ) ? absint( $_POST['offset'] ) : 0;
+		$after_id  = isset( $_POST['after_id'] ) ? absint( $_POST['after_id'] ) : 0;
 		$skip_done = ! empty( $_POST['skip_done'] );
 
-		$result = Webora_Image_Optimizer_Bulk::process_batch( $offset, $skip_done );
+		$result = Webora_Image_Optimizer_Bulk::process_batch( $after_id, $skip_done );
 
 		wp_send_json_success( $result );
 	}

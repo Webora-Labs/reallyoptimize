@@ -18,7 +18,7 @@
 	var bulk = {
 		running : false,
 		paused  : false,
-		offset  : 0,
+		afterId : 0,
 
 		els: {
 			start     : $( '#webora-bulk-start' ),
@@ -46,7 +46,9 @@
 			if ( this.running ) return;
 			this.running = true;
 			this.paused  = false;
-			this.offset  = 0;
+			// Continue after a pause, otherwise start from the first image.
+			if ( ! this.resume ) this.afterId = 0;
+			this.resume = false;
 
 			this.els.start.prop( 'disabled', true );
 			this.els.pause.show();
@@ -57,15 +59,20 @@
 		},
 
 		pause: function () {
+			// The current batch still has to finish, onPaused() runs after it.
 			this.paused = true;
-			this.running = false;
 			this.els.pause.hide();
-			this.els.start.prop( 'disabled', false ).text( 'Resume' );
+		},
+
+		onPaused: function () {
+			this.running = false;
+			this.resume  = true;
+			this.els.start.prop( 'disabled', false ).text( weboraImageOptimizer.i18n.resume );
 			this.setStatus( weboraImageOptimizer.i18n.paused );
 		},
 
 		reset: function () {
-			if ( ! confirm( 'Clear all optimization marks? Images will be treated as unoptimized.' ) ) return;
+			if ( ! confirm( weboraImageOptimizer.i18n.resetAsk ) ) return;
 
 			$.post( weboraImageOptimizer.ajaxUrl, {
 				action : 'webora_bulk_reset',
@@ -74,24 +81,24 @@
 				if ( res.success ) {
 					this.updateCounters( res.data.total, res.data.done );
 					this.updateBar( 0 );
+					this.resume = false;
+					this.afterId = 0;
 					this.els.log.empty().append(
 						$( '<p>' ).text( weboraImageOptimizer.i18n.resetDone )
 					);
-					this.els.start.text( 'Start Optimization' );
+					this.els.start.text( weboraImageOptimizer.i18n.start );
 				}
 			}, this ) );
 		},
 
 		runBatch: function () {
-			if ( this.paused ) return;
-
 			var self     = this;
 			var skipDone = this.els.skipDone.is( ':checked' ) ? 1 : 0;
 
 			$.post( weboraImageOptimizer.ajaxUrl, {
 				action    : 'webora_bulk_run',
 				nonce     : weboraImageOptimizer.nonce,
-				offset    : this.offset,
+				after_id  : this.afterId,
 				skip_done : skipDone,
 			} )
 			.done( function ( res ) {
@@ -101,6 +108,7 @@
 				}
 
 				var d = res.data;
+				self.afterId = Math.max( self.afterId, d.last_id );
 				self.updateCounters( d.total, d.done );
 				var pct = d.total > 0 ? Math.round( d.done / d.total * 100 ) : 100;
 				self.updateBar( pct );
@@ -109,8 +117,9 @@
 
 				if ( d.finished || d.processed === 0 ) {
 					self.finish( false );
+				} else if ( self.paused ) {
+					self.onPaused();
 				} else {
-					self.offset += d.processed;
 					self.runBatch();
 				}
 			} )
@@ -121,10 +130,10 @@
 
 		finish: function ( isError ) {
 			this.running = false;
+			this.resume  = false;
 			this.els.pause.hide();
-			this.els.start.prop( 'disabled', false ).text( 'Start Optimization' );
+			this.els.start.prop( 'disabled', false ).text( weboraImageOptimizer.i18n.start );
 			this.setStatus( isError ? weboraImageOptimizer.i18n.error : weboraImageOptimizer.i18n.done );
-			this.updateBar( isError ? null : 100 );
 		},
 
 		updateCounters: function ( total, done ) {
